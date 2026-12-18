@@ -49,7 +49,7 @@ class PostTypes {
 			 * @var array{labels?: array<string>, description?: string, public?: bool, ...} $args
 			 */
 			$object_type = $args['post_types'] ?? 'post';
-			register_taxonomy( $name, is_string( $object_type ) || is_array( $object_type ) ? $object_type : 'post', $args );
+			register_taxonomy( strtolower( $name ), is_string( $object_type ) || is_array( $object_type ) ? $object_type : 'post', $args );
 		}
 
 		foreach ( $this->get_definitions( $data, 'post_types' ) as $name => $args ) {
@@ -64,6 +64,11 @@ class PostTypes {
 				]
 			);
 
+			/**
+			 * Post type arguments, as documented for `register_post_type()`.
+			 *
+			 * @var array{label?: string, labels?: array<string>, description?: string, public?: bool, ...} $args
+			 */
 			register_post_type( strtolower( $name ), $args ); // phpcs:ignore WordPress.NamingConventions.ValidPostTypeSlug.NotStringLiteral
 		}   
 	}
@@ -74,14 +79,14 @@ class PostTypes {
 	 * @param array<mixed> $data Decoded config.
 	 * @param string       $key  Section of the config.
 	 *
-	 * @return array<non-empty-string, array<mixed>>
+	 * @return array<non-falsy-string, array<mixed>>
 	 */
 	private function get_definitions( array $data, string $key ): array {
 		$section     = $data[ $key ] ?? [];
 		$definitions = [];
 
 		foreach ( is_array( $section ) ? $section : [] as $name => $args ) {
-			if ( is_string( $name ) && '' !== $name && is_array( $args ) ) {
+			if ( is_string( $name ) && '' !== $name && '0' !== $name && is_array( $args ) ) {
 				$definitions[ $name ] = $args;
 			}
 		}

@@ -143,8 +143,9 @@ class Api extends WP_REST_Controller {
 		}
 
 		$flag_data = $request->get_json_params();
+		$flag_data = is_array( $flag_data ) ? $flag_data : [];
 
-		if ( boolval( $flag_data['is_published'] ) ) { 
+		if ( boolval( $flag_data['is_published'] ?? false ) ) {
 			$flag->publish();
 		} else { 
 			$flag->unpublish();
@@ -156,8 +157,11 @@ class Api extends WP_REST_Controller {
 		}
 
 		// Add the flag to the selected users.
-		foreach ( $flag_data['users'] ?? [] as $user_id ) { 
-			$flag->publish_for_user( absint( $user_id ) );
+		$users = $flag_data['users'] ?? [];
+		foreach ( is_array( $users ) ? $users : [] as $user_id ) {
+			if ( is_numeric( $user_id ) ) {
+				$flag->publish_for_user( absint( $user_id ) );
+			}
 		}
 
 		return rest_ensure_response( $flag );
