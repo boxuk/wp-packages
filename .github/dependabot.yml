@@ -39,3 +39,10 @@ updates:
       registries: "*"
       schedule:
           interval: daily
+      ignore:
+      # Hold PHP at 8.5. The php:8.6 image no longer ships pecl, and the latest
+      # pcov release doesn't compile against PHP 8.6. Remove this once pcov
+      # releases 8.6 support, and switch the Dockerfile from pecl to PIE then or
+      # use another coverage solution.
+        - dependency-name: "php"
+          versions: [">=8.6"]
